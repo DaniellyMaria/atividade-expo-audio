@@ -2,7 +2,7 @@
 
 Instituição: Instituto Federal Goiano - Campus Trindade
 
-Curso: Técnico Integrado em Informática para Internet
+Curso: Engenharia de Computação
 
 Disciplina: Desenvolvimento de Aplicativos Móveis Avançado
 
