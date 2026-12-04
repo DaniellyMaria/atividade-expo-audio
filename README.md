@@ -1,66 +1,68 @@
-# Atividade: Recursos do Dispositivo com o Expo SDK — `expo-audio`
+# Atividade: Recursos do Dispositivo com o Expo SDK (expo-audio)
 
-**Instituição:** Instituto Federal Goiano – Campus Trindade
-**Curso:** Técnico Integrado em Informática para Internet
-**Disciplina:** Desenvolvimento de Aplicativos Móveis Avançado
-**Professor:** Renato de Sousa Gomide
-**Aluna:** Danielly Maria dos Santos Oliveira
+Instituição: Instituto Federal Goiano - Campus Trindade
 
-Aplicativo de uma tela que grava áudio pelo microfone do computador e reproduz a gravação, rodando no navegador com `npm run web`.
+Curso: Técnico Integrado em Informática para Internet
 
----
+Disciplina: Desenvolvimento de Aplicativos Móveis Avançado
 
-## Parte 1 – Pesquisa
+Professor: Renato de Sousa Gomide
+
+Aluna: Danielly Maria dos Santos Oliveira
+
+Este é um aplicativo de uma tela que grava áudio pelo microfone do computador e depois reproduz a gravação. Ele roda no navegador com `npm run web`.
+
+## Parte 1 - Pesquisa
 
 ### 1. Nome do módulo, documentação e instalação
 
 | Item | Informação |
 |---|---|
-| Módulo | `expo-audio` |
+| Módulo | expo-audio |
 | Documentação oficial | https://docs.expo.dev/versions/latest/sdk/audio/ |
 | Página no npm | https://www.npmjs.com/package/expo-audio |
 | Comando de instalação | `npx expo install expo-audio` |
-| Versão usada neste projeto | `expo-audio ~58.0.12` (Expo SDK 58) |
+| Versão usada neste projeto | expo-audio 58.0.12 (Expo SDK 58) |
 
-O `npx expo install` escolhe a versão compatível com o SDK do projeto. Por isso ele é usado no lugar do `npm install`.
+O `npx expo install` é usado no lugar do `npm install` porque ele escolhe a versão do pacote que é compatível com o SDK do projeto.
 
-### 2. Recurso do dispositivo acessado e exemplos de uso
+### 2. Recurso do dispositivo e exemplos de uso
 
-O `expo-audio` acessa o **microfone** (para gravar) e a **saída de som** do dispositivo (para tocar áudio). Ele substitui a parte de áudio do antigo `expo-av`.
+O expo-audio acessa o microfone do dispositivo, para gravar, e a saída de som, para tocar áudio. Ele substitui a parte de áudio do antigo expo-av.
 
-Exemplos de aplicativos reais que usam esses recursos:
+Alguns aplicativos que usam esses recursos:
 
-- **WhatsApp e Telegram:** gravação e reprodução de mensagens de voz.
-- **Duolingo:** grava a pronúncia do aluno nos exercícios de fala.
-- **Spotify e aplicativos de podcast:** reprodução de áudio, com controle de play, pausa e posição.
-- **Gravadores de voz e apps de anotações (ex.: Google Keep):** gravar lembretes e notas faladas.
+- WhatsApp e Telegram, para gravar e ouvir mensagens de voz.
+- Duolingo, para gravar a pronúncia do aluno nos exercícios de fala.
+- Spotify e aplicativos de podcast, para tocar áudio com play, pausa e controle de tempo.
+- Gravadores de voz e aplicativos de anotações, como o Google Keep, para gravar lembretes falados.
 
 ### 3. Plataformas suportadas e limitações na Web
 
-Segundo a tabela *Platform Compatibility* da documentação, o módulo funciona em **Android, iOS, tvOS e Web**.
+De acordo com a tabela de compatibilidade da documentação, o módulo funciona em Android, iOS, tvOS e Web.
 
-**Quais APIs do navegador o Expo usa por baixo (verificado no código do pacote, arquivos `*.web.js`):**
+Na Web, o Expo usa por baixo estas APIs do navegador (verifiquei nos arquivos `.web.js` do pacote):
 
 | Função do expo-audio | API do navegador |
 |---|---|
-| Pedir permissão e abrir o microfone | `navigator.mediaDevices.getUserMedia()` (Media Capture and Streams API) |
-| Verificar a permissão sem mostrar pedido | `navigator.permissions.query({ name: 'microphone' })` (Permissions API) |
-| Gravar | `MediaRecorder` (MediaStream Recording API) |
-| Gerar o endereço da gravação | `URL.createObjectURL()` com um `Blob` |
-| Tocar áudio | Elemento `HTMLAudioElement` (`new Audio()`) |
-| Medir o volume (metering) | Web Audio API (`AudioContext` e `AnalyserNode`) |
+| Pedir permissão e abrir o microfone | `navigator.mediaDevices.getUserMedia()` |
+| Consultar a permissão sem mostrar o pedido | `navigator.permissions.query()` |
+| Gravar | `MediaRecorder` |
+| Gerar o endereço do áudio gravado | `URL.createObjectURL()` |
+| Tocar o som | Elemento de áudio do HTML (`new Audio()`) |
+| Medir o volume | Web Audio API (`AudioContext`) |
 
-**O que não funciona ou funciona de forma diferente no navegador:**
+O que não funciona ou funciona diferente no navegador:
 
-- O microfone só funciona em **contexto seguro** (HTTPS ou `localhost`). Pelo IP da máquina (ex.: `http://192.168.0.10:8081`) o navegador bloqueia.
-- As opções de gravação na Web se limitam a `mimeType` e `bitsPerSecond`. Configurações como taxa de amostragem e número de canais dos presets valem só para Android e iOS.
-- O Chrome grava em **WebM (Opus)**, e o arquivo pode vir sem a informação de duração. A documentação cita um problema aberto no Chromium sobre isso.
-- O formato gerado muda de navegador para navegador, porque cada um implementa o `MediaRecorder` do seu jeito.
-- O tamanho do arquivo (`fileSize`) é aproximado e normalmente só é atualizado quando a gravação para.
-- A gravação fica na memória do navegador como um endereço `blob:`. Ela some quando a página é recarregada.
-- `setAudioModeAsync()` não faz nada na Web. Ele só tem efeito em Android e iOS.
-- Funções como `startFileRecordingAsync`, `stopFileRecordingAsync` e `requestNotificationPermissionsAsync` não existem na Web.
-- Os navegadores bloqueiam som automático. O áudio só toca depois de uma interação do usuário, como um clique.
+- O microfone só funciona em contexto seguro (HTTPS ou localhost). Se abrir pelo IP da máquina, o navegador bloqueia.
+- As opções de gravação na Web se limitam a `mimeType` e `bitsPerSecond`. Taxa de amostragem e número de canais só valem no Android e no iOS.
+- O Chrome grava em formato WebM, e o arquivo pode vir sem a informação de duração.
+- O formato do arquivo muda de um navegador para outro.
+- O tamanho do arquivo é aproximado e normalmente só aparece quando a gravação termina.
+- A gravação fica guardada só na memória do navegador e some quando a página é recarregada.
+- A função `setAudioModeAsync()` não faz nada na Web.
+- Algumas funções, como `requestNotificationPermissionsAsync()`, não existem na Web.
+- O navegador não deixa tocar som sozinho. O áudio só toca depois de um clique do usuário.
 
 ### 4. Permissões necessárias
 
@@ -68,100 +70,102 @@ Segundo a tabela *Platform Compatibility* da documentação, o módulo funciona 
 |---|---|
 | Web | Acesso ao microfone, pedido pelo próprio navegador |
 | Android | `RECORD_AUDIO` |
-| iOS | `NSMicrophoneUsageDescription` (texto explicando o uso do microfone) |
+| iOS | `NSMicrophoneUsageDescription` |
 
-No Android e no iOS, essas permissões são adicionadas pelo *config plugin* `expo-audio` no `app.json`. Para só **tocar** áudio, nenhuma permissão é necessária.
+No Android e no iOS, essas permissões são adicionadas pelo plugin `expo-audio` no `app.json`. Para só tocar áudio, não precisa de permissão.
 
-**Como são solicitadas:**
+A permissão é pedida com estas funções:
 
-- `requestRecordingPermissionsAsync()` mostra o pedido de permissão. Na Web, ele chama `getUserMedia({ audio: true })` e fecha o microfone logo em seguida.
-- `getRecordingPermissionsAsync()` só consulta a situação atual, sem mostrar pedido. Na Web, se a situação ainda for "perguntar", ele acaba chamando o pedido.
+- `requestRecordingPermissionsAsync()`: mostra o pedido de permissão do microfone.
+- `getRecordingPermissionsAsync()`: só consulta se a permissão já foi dada, sem mostrar o pedido.
 
-As duas funções retornam um objeto `PermissionResponse`: `{ status, granted, canAskAgain, expires }`. O `status` pode ser `'granted'`, `'denied'` ou `'undetermined'`.
+As duas retornam um objeto com `status` (`granted`, `denied` ou `undetermined`) e `granted` (verdadeiro ou falso).
 
-**O que acontece quando o usuário nega:**
+Quando o usuário nega:
 
-- Na Web, a função retorna `status: 'denied'` e `granted: false`. Ela não gera erro.
-- A Web também retorna `denied` quando **não existe microfone** conectado, porque o `getUserMedia` falha.
-- Se o app tentar gravar mesmo assim, `prepareToRecordAsync()` gera um erro. Por isso o app deve conferir `granted` antes de gravar.
-- No Chrome, depois de negar, o pedido não aparece de novo. O usuário precisa liberar manualmente no ícone de cadeado ao lado do endereço.
+- A função retorna `status: 'denied'` e `granted: false`, sem dar erro.
+- Na Web, ela também retorna negado quando não existe nenhum microfone conectado.
+- Se o app tentar gravar mesmo assim, o `prepareToRecordAsync()` dá erro. Por isso o app confere a permissão antes de gravar.
+- No Chrome, depois de negar, o pedido não aparece mais. É preciso liberar o microfone no cadeado ao lado do endereço.
 
-### 5. Principais métodos, hooks e componentes
+### 5. Principais métodos e hooks
 
 | Nome | Tipo | Parâmetros | Retorno | Descrição |
 |---|---|---|---|---|
-| `requestRecordingPermissionsAsync()` | Função | nenhum | `Promise<PermissionResponse>` | Pede acesso ao microfone. |
-| `useAudioRecorder(options, statusListener?)` | Hook | `options`: configurações da gravação (ex.: `RecordingPresets.HIGH_QUALITY`); `statusListener`: função opcional chamada quando o estado muda | `AudioRecorder` | Cria um gravador ligado ao ciclo de vida do componente. |
-| `recorder.prepareToRecordAsync()` | Método | opções opcionais | `Promise<void>` | Prepara o gravador. Na Web, abre o microfone e cria o `MediaRecorder`. Precisa ser chamado antes de `record()`. |
-| `recorder.record()` | Método | opções opcionais (`forDuration`, `atTime`) | `void` | Começa a gravar. |
-| `recorder.stop()` | Método | nenhum | `Promise<void>` | Para a gravação. O endereço do áudio fica em `recorder.uri`. |
-| `useAudioRecorderState(recorder, interval?)` | Hook | o gravador e o intervalo de atualização em ms (padrão 500) | `RecorderState` (`isRecording`, `durationMillis`, `url`...) | Mostra o estado da gravação em tempo real. |
-| `useAudioPlayer(source?, options?)` | Hook | `source`: arquivo, URL ou `null` | `AudioPlayer` | Cria um player que é liberado quando o componente sai da tela. |
-| `player.replace(source)` / `player.play()` / `player.pause()` | Métodos | a nova fonte (`replace`) | `void` | Troca o áudio, toca e pausa. |
-| `useAudioPlayerStatus(player)` | Hook | o player | `AudioStatus` (`playing`, `currentTime`, `duration`...) | Mostra o estado da reprodução em tempo real. |
-| `RecordingPresets` | Constante | — | `HIGH_QUALITY` e `LOW_QUALITY` | Configurações de gravação prontas. |
+| `requestRecordingPermissionsAsync()` | Função | nenhum | Promise com a resposta da permissão | Pede acesso ao microfone. |
+| `useAudioRecorder(opcoes)` | Hook | configurações da gravação (ex.: `RecordingPresets.HIGH_QUALITY`) | `AudioRecorder` | Cria o gravador. |
+| `recorder.prepareToRecordAsync()` | Método | opções opcionais | Promise | Prepara o gravador e abre o microfone. Precisa ser chamado antes de gravar. |
+| `recorder.record()` | Método | opções opcionais | nada | Começa a gravação. |
+| `recorder.stop()` | Método | nenhum | Promise | Para a gravação e guarda o endereço do áudio em `recorder.uri`. |
+| `useAudioRecorderState(recorder)` | Hook | o gravador | estado da gravação (`isRecording`, `durationMillis`) | Mostra o estado da gravação em tempo real. |
+| `useAudioPlayer(fonte)` | Hook | arquivo, URL ou `null` | `AudioPlayer` | Cria o player de áudio. |
+| `player.replace(fonte)` / `player.play()` | Métodos | a nova fonte (no `replace`) | nada | Troca o áudio do player e começa a tocar. |
+| `useAudioPlayerStatus(player)` | Hook | o player | estado do player (`playing`, `currentTime`) | Mostra o estado da reprodução em tempo real. |
 
 ### Fontes
 
-- Documentação oficial do expo-audio: https://docs.expo.dev/versions/latest/sdk/audio/
-- Página do pacote no npm: https://www.npmjs.com/package/expo-audio
-- Código-fonte do pacote (implementação Web): https://github.com/expo/expo/tree/main/packages/expo-audio/src
-- MDN – `MediaDevices.getUserMedia()`: https://developer.mozilla.org/pt-BR/docs/Web/API/MediaDevices/getUserMedia
-- MDN – MediaStream Recording API (`MediaRecorder`): https://developer.mozilla.org/pt-BR/docs/Web/API/MediaStream_Recording_API
-- MDN – Permissions API: https://developer.mozilla.org/pt-BR/docs/Web/API/Permissions_API
-- MDN – `HTMLAudioElement`: https://developer.mozilla.org/pt-BR/docs/Web/API/HTMLAudioElement
-- MDN – Contextos seguros: https://developer.mozilla.org/pt-BR/docs/Web/Security/Secure_Contexts
+Documentação oficial do expo-audio: https://docs.expo.dev/versions/latest/sdk/audio/
 
----
+Página do pacote no npm: https://www.npmjs.com/package/expo-audio
 
-## Parte 2 – Casos de teste
+Código-fonte do pacote: https://github.com/expo/expo/tree/main/packages/expo-audio/src
 
-### CT01 – Gravar e reproduzir um áudio (cenário normal)
+MDN, getUserMedia: https://developer.mozilla.org/pt-BR/docs/Web/API/MediaDevices/getUserMedia
 
-| Campo | Descrição |
-|---|---|
-| **Identificador e título** | CT01 – Gravar e reproduzir um áudio pelo microfone |
-| **Objetivo** | Verificar se o aplicativo grava o som do microfone e reproduz a gravação em seguida. |
-| **Pré-condições** | Aplicativo executando com `npm run web` no Google Chrome, aberto em `http://localhost:8081`; microfone conectado; permissão do microfone ainda não negada. |
-| **Passos** | 1) Clicar em "1. Solicitar permissão" e escolher "Permitir" no Chrome. <br> 2) Clicar em "2. Gravar". <br> 3) Falar por cerca de 3 segundos. <br> 4) Clicar em "3. Parar". <br> 5) Clicar em "4. Reproduzir". |
-| **Dados de entrada** | Fala no microfone: "Testando a gravação com Expo Audio." |
-| **Resultado esperado** | "Permissão do microfone" muda para **concedida**. Durante a gravação aparece "Gravando: sim" com o tempo subindo. Depois de parar, aparece "Gravação concluída (x s)" e "Última gravação" mostra a duração. Ao reproduzir, a frase é ouvida nos alto-falantes e aparece "Reproduzindo: sim". |
-| **Resultado obtido** | A permissão foi concedida e o contador de tempo subiu durante a gravação. Ao parar, apareceu a mensagem "Gravação concluída (6.6 s)" e "Última gravação" mostrou 6.6 s. Ao clicar em "Reproduzir", a frase foi ouvida nos alto-falantes e o status mudou para "Reproduzindo: sim". Capturas: [gravando](docs/screenshots/ct01-gravando.png) e [reproduzindo](docs/screenshots/ct01-reproduzindo.png). |
-| **Situação** | Aprovado |
+MDN, MediaRecorder: https://developer.mozilla.org/pt-BR/docs/Web/API/MediaStream_Recording_API
 
-### CT02 – Gravar com a permissão do microfone negada (cenário de exceção)
+MDN, Permissions API: https://developer.mozilla.org/pt-BR/docs/Web/API/Permissions_API
+
+MDN, HTMLAudioElement: https://developer.mozilla.org/pt-BR/docs/Web/API/HTMLAudioElement
+
+MDN, Contextos seguros: https://developer.mozilla.org/pt-BR/docs/Web/Security/Secure_Contexts
+
+## Parte 2 - Casos de teste
+
+### CT01 - Gravar e reproduzir um áudio (cenário normal)
 
 | Campo | Descrição |
 |---|---|
-| **Identificador e título** | CT02 – Tentar gravar com a permissão do microfone negada |
-| **Objetivo** | Verificar se o aplicativo mostra uma mensagem amigável, sem travar, quando o usuário nega o microfone. |
-| **Pré-condições** | Aplicativo executando com `npm run web` no Google Chrome, em `http://localhost:8081`; permissão do microfone bloqueada (no cadeado da barra de endereço, "Microfone" → "Bloquear", e depois recarregar a página). |
-| **Passos** | 1) Clicar em "2. Gravar". <br> 2) Observar a mensagem exibida. |
-| **Dados de entrada** | Nenhum (permissão bloqueada). |
-| **Resultado esperado** | Nenhuma gravação começa. "Permissão do microfone" muda para **negada** e aparece em vermelho: "Permissão do microfone negada ou nenhum microfone encontrado. Libere o microfone no ícone de cadeado da barra de endereço do navegador e tente de novo." O app continua funcionando. |
-| **Resultado obtido** | Nenhuma gravação começou. O status mudou para "negada" e a mensagem vermelha apareceu. Os outros botões continuaram respondendo normalmente. Captura: [permissão negada](docs/screenshots/ct02-permissao-negada.png). |
-| **Situação** | Aprovado |
+| Identificador e título | CT01 - Gravar e reproduzir um áudio pelo microfone |
+| Objetivo | Verificar se o aplicativo grava o som do microfone e reproduz a gravação. |
+| Pré-condições | Aplicativo executando com `npm run web` no Google Chrome, em http://localhost:8081, com microfone conectado. |
+| Passos | 1) Clicar em "1. Solicitar permissão" e escolher "Permitir". 2) Clicar em "2. Gravar". 3) Falar por alguns segundos. 4) Clicar em "3. Parar". 5) Clicar em "4. Reproduzir". |
+| Dados de entrada | Fala no microfone: "Testando a gravação com Expo Audio." |
+| Resultado esperado | A permissão aparece como "concedida", o tempo sobe durante a gravação e, ao reproduzir, a fala é ouvida e aparece "Reproduzindo: sim". |
+| Resultado obtido | A permissão foi concedida e o tempo subiu durante a gravação. Ao parar, apareceu "Gravação concluída (6.6 s)" e "Última gravação" mostrou 6.6 s. Ao clicar em "Reproduzir", a fala foi ouvida e apareceu "Reproduzindo: sim". |
+| Situação | Aprovado |
 
-### CT03 – Reproduzir sem ter gravado (cenário de exceção, entrada vazia)
+### CT02 - Gravar com a permissão do microfone negada (cenário de exceção)
 
 | Campo | Descrição |
 |---|---|
-| **Identificador e título** | CT03 – Clicar em "Reproduzir" sem nenhuma gravação |
-| **Objetivo** | Verificar se o aplicativo avisa o usuário quando não existe áudio para tocar. |
-| **Pré-condições** | Aplicativo executando com `npm run web` no Google Chrome, recém-aberto (página recarregada, sem gravação feita). |
-| **Passos** | 1) Clicar em "4. Reproduzir". |
-| **Dados de entrada** | Nenhuma gravação. |
-| **Resultado esperado** | Aparece em vermelho: "Nenhuma gravação disponível. Grave um áudio antes de reproduzir." Nada é tocado e o app não trava. |
-| **Resultado obtido** | A mensagem vermelha apareceu, nenhum som foi tocado e "Reproduzindo" continuou como "não". Captura: [sem gravação](docs/screenshots/ct03-sem-gravacao.png). |
-| **Situação** | Aprovado |
+| Identificador e título | CT02 - Tentar gravar com a permissão do microfone negada |
+| Objetivo | Verificar se o aplicativo mostra uma mensagem, sem travar, quando o microfone é negado. |
+| Pré-condições | Aplicativo executando com `npm run web` no Google Chrome, em http://localhost:8081, com o microfone bloqueado no cadeado da barra de endereço e a página recarregada. |
+| Passos | 1) Clicar em "2. Gravar". 2) Ver a mensagem exibida. |
+| Dados de entrada | Nenhum (permissão bloqueada). |
+| Resultado esperado | A gravação não começa, a permissão aparece como "negada" e uma mensagem vermelha explica como liberar o microfone. |
+| Resultado obtido | A gravação não começou, a permissão apareceu como "negada" e a mensagem vermelha foi exibida. O aplicativo continuou funcionando. |
+| Situação | Aprovado |
 
----
+### CT03 - Reproduzir sem ter gravado (cenário de exceção)
 
-## Parte 3 – Aplicativo
+| Campo | Descrição |
+|---|---|
+| Identificador e título | CT03 - Clicar em "Reproduzir" sem nenhuma gravação |
+| Objetivo | Verificar se o aplicativo avisa quando não existe áudio para tocar. |
+| Pré-condições | Aplicativo executando com `npm run web` no Google Chrome, recém-aberto, sem nenhuma gravação feita. |
+| Passos | 1) Clicar em "4. Reproduzir". |
+| Dados de entrada | Nenhuma gravação. |
+| Resultado esperado | Aparece a mensagem "Nenhuma gravação disponível. Grave um áudio antes de reproduzir." e nada é tocado. |
+| Resultado obtido | A mensagem apareceu em vermelho, nenhum som foi tocado e "Reproduzindo" continuou como "não". |
+| Situação | Aprovado |
+
+## Parte 3 - Aplicativo
 
 ### Como executar
 
-Pré-requisitos: [Node.js](https://nodejs.org/) (versão LTS) e Google Chrome.
+É preciso ter o Node.js e o Google Chrome instalados. Depois é só rodar:
 
 ```bash
 git clone <url-deste-repositorio>
@@ -170,37 +174,37 @@ npm install
 npm run web
 ```
 
-Quando o terminal mostrar o endereço, abra **http://localhost:8081** no Chrome. Use sempre `localhost`, não o IP da máquina, porque o navegador só libera o microfone em contexto seguro.
+Depois abra http://localhost:8081 no Chrome. É importante usar localhost e não o IP da máquina, porque o navegador só libera o microfone em contexto seguro.
 
-Para voltar a ver o pedido de permissão depois de negar: clique no cadeado ao lado do endereço → **Microfone** → **Permitir** (ou **Redefinir permissão**) e recarregue a página.
+Se a permissão do microfone foi negada, para liberar de novo é só clicar no cadeado ao lado do endereço, mudar o Microfone para "Permitir" e recarregar a página.
 
-### O que o aplicativo usa do módulo
+### O que o aplicativo usa do expo-audio
 
 | Recurso do expo-audio | Onde é usado |
 |---|---|
 | `requestRecordingPermissionsAsync()` | Botão "Solicitar permissão" e antes de cada gravação |
 | `useAudioRecorder()` + `RecordingPresets.HIGH_QUALITY` | Cria o gravador |
 | `prepareToRecordAsync()`, `record()`, `stop()`, `uri` | Botões "Gravar" e "Parar" |
-| `useAudioRecorderState()` | Mostra "Gravando: sim/não" e o tempo da gravação |
+| `useAudioRecorderState()` | Mostra se está gravando e o tempo da gravação |
 | `useAudioPlayer()`, `replace()`, `play()` | Botão "Reproduzir" |
-| `useAudioPlayerStatus()` | Mostra "Reproduzindo: sim/não" |
+| `useAudioPlayerStatus()` | Mostra se está reproduzindo |
 
-Os resultados aparecem na tela por meio de `useState` (status da permissão, mensagem e última gravação). A permissão é tratada pela verificação de `granted`, e as chamadas que podem falhar estão em blocos `try/catch` que exibem uma mensagem amigável.
+Os resultados aparecem na tela usando `useState`. A permissão é conferida pelo valor de `granted`, e as funções que podem dar erro ficam dentro de `try/catch`, mostrando uma mensagem na tela em vez de travar o aplicativo.
 
 ### Capturas de tela
 
-**CT01 – Gravando**
+CT01 - Gravando:
 
 ![CT01 gravando](docs/screenshots/ct01-gravando.png)
 
-**CT01 – Reproduzindo a gravação**
+CT01 - Reproduzindo a gravação:
 
 ![CT01 reproduzindo](docs/screenshots/ct01-reproduzindo.png)
 
-**CT02 – Permissão negada**
+CT02 - Permissão negada:
 
 ![CT02 permissão negada](docs/screenshots/ct02-permissao-negada.png)
 
-**CT03 – Reproduzir sem gravação**
+CT03 - Reproduzir sem gravação:
 
 ![CT03 sem gravação](docs/screenshots/ct03-sem-gravacao.png)
