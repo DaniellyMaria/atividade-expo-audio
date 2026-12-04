@@ -4,7 +4,7 @@ Instituição: Instituto Federal Goiano - Campus Trindade
 
 Curso: Engenharia de Computação
 
-Disciplina: Desenvolvimento de Aplicativos Móveis Avançado
+Disciplina: Desenvolvimento de Aplicativos Móveis
 
 Professor: Renato de Sousa Gomide
 
